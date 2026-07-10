@@ -107,6 +107,28 @@
     margin: 0;
     line-height: 1.5;
   }
+  .cta {
+    margin: 1.5rem 0 0;
+    padding: 0.6rem 1.15rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-family: var(--sans);
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: background-color 0.2s ease;
+  }
+  .cta.triggered {
+    background: #dc2626;
+  }
+  .card.roaming {
+    position: fixed;
+    z-index: 50;
+    transition: left 0.16s ease, top 0.16s ease;
+  }
 </style>
 
 <div class="bg"></div>
@@ -117,6 +139,69 @@
   <p class="label">Points of contact</p>
   <p class="contacts">Andrea Sucre Gonz&aacute;lez<br>F&eacute;lix Carpena<br>Spyridon Vezyrakis</p>
   <p class="note">Any of the three can answer product and design questions related to the squad. If a designer's involvement is genuinely needed, they can activate one.</p>
+  <button class="cta" id="ctaBtn" type="button">Contact me</button>
 </div>
+
+<script>
+  (function () {
+    var card = document.querySelector('.card');
+    var btn = document.getElementById('ctaBtn');
+    var dodging = false;
+    var DODGE_TEXT = "I trust my backup!!";
+    var TRIGGER_DIST = 110;
+    var SAFE_DIST = 260;
+
+    function dist(x1, y1, x2, y2) {
+      return Math.hypot(x1 - x2, y1 - y2);
+    }
+
+    function reposition(cursorX, cursorY) {
+      var rect = card.getBoundingClientRect();
+      var w = rect.width, h = rect.height;
+      var maxX = Math.max(window.innerWidth - w - 16, 16);
+      var maxY = Math.max(window.innerHeight - h - 16, 16);
+      var newX, newY, tries = 0;
+      do {
+        newX = 16 + Math.random() * (maxX - 16);
+        newY = 16 + Math.random() * (maxY - 16);
+        tries++;
+      } while (dist(newX + w / 2, newY + h / 2, cursorX, cursorY) < SAFE_DIST && tries < 25);
+      card.style.left = newX + 'px';
+      card.style.top = newY + 'px';
+    }
+
+    function activate(cursorX, cursorY) {
+      if (!dodging) {
+        dodging = true;
+        btn.textContent = DODGE_TEXT;
+        btn.classList.add('triggered');
+        var rect = card.getBoundingClientRect();
+        card.style.width = rect.width + 'px';
+        card.classList.add('roaming');
+        card.style.left = rect.left + 'px';
+        card.style.top = rect.top + 'px';
+      }
+      reposition(cursorX, cursorY);
+    }
+
+    document.addEventListener('pointermove', function (e) {
+      var rect = card.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      if (dist(e.clientX, e.clientY, cx, cy) < TRIGGER_DIST) {
+        activate(e.clientX, e.clientY);
+      }
+    });
+
+    btn.addEventListener('mouseenter', function (e) {
+      activate(e.clientX, e.clientY);
+    });
+
+    btn.addEventListener('touchstart', function (e) {
+      var t = e.touches[0];
+      activate(t.clientX, t.clientY);
+    }, { passive: true });
+  })();
+</script>
 
 </body></html>
